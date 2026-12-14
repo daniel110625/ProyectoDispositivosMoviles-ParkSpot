@@ -14,6 +14,7 @@ import com.example.myappparkspot.domain.model.Parking
 import com.example.myappparkspot.domain.model.ParkingType
 import com.example.myappparkspot.domain.model.VehicleType
 import com.example.myappparkspot.viewmodel.ParkingViewModel
+import com.example.myappparkspot.Util.SessionManager
 
 class ParkingEditActivity : AppCompatActivity() {
 
@@ -31,6 +32,10 @@ class ParkingEditActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!SessionManager.isAdmin()) {
+            finish()
+            return
+        }
         setContentView(R.layout.activity_parking_edit)
 
         parkingViewModel = ParkingViewModel(

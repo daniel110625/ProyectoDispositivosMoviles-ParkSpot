@@ -3,6 +3,7 @@ package com.example.myappparkspot.viewmodel
 import androidx.lifecycle.ViewModel
 import com.example.myappparkspot.domain.model.Parking
 import com.example.myappparkspot.domain.repository.IParkingRepository
+import com.example.myappparkspot.Util.SessionManager
 
 class ParkingViewModel(private val repository: IParkingRepository) :
     ViewModel() {
@@ -16,6 +17,9 @@ class ParkingViewModel(private val repository: IParkingRepository) :
     }
 
     fun createParking(parking: Parking) {
+        if (!SessionManager.isAdmin()) {
+            throw Exception("You do not have permission to create parkings.")
+        }
         try {
             if (repository.getById(parking.id) == null)
                 repository.add(parking)
@@ -30,6 +34,9 @@ class ParkingViewModel(private val repository: IParkingRepository) :
     }
 
     fun updateParking(parking: Parking) {
+        if (!SessionManager.isAdmin()) {
+            throw Exception("You do not have permission to update parkings.")
+        }
         try {
             if (repository.getById(parking.id) != null)
                 repository.update(parking)
@@ -44,6 +51,9 @@ class ParkingViewModel(private val repository: IParkingRepository) :
     }
 
     fun removeParking(id: Int) {
+        if (!SessionManager.isAdmin()) {
+            throw Exception("You do not have permission to delete parkings.")
+        }
         try {
             if (repository.getById(id) != null)
                 repository.delete(id)

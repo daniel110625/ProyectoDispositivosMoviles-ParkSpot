@@ -53,7 +53,6 @@
     <string name="rating_miramar">4.0 (8)</string>
     <string name="rating_utn">4.8 (20)</string>
     <string name="opening_hours">6:00 a.m. - 10:00 p.m.</string>
-    <string name="open_24_hours">24 horas</string>
     <string name="edit_parking">Editar parqueo</string>
     <string name="change_photo">Cambiar foto</string>
     <string name="customize_search">Personaliza tu búsqueda de parqueos</string>
@@ -76,5 +75,30 @@
     <string name="menu_icon">☰</string>
     <string name="location_central">Centro, Puntarenas</string>
     <string name="schedule_value">6:00 AM - 10:00 PM</string>
-
+    <string name="no_parkings_available">No parkings available</string>
+    <string name="parking_hourly_price">₡%1$.2f / hora</string>
+    <string name="login_subtitle">Encuentra tu espacio de parqueo</string>
+    <string name="login_welcome">Bienvenido de nuevo</string>
+    <string name="login_description">Inicia sesión en tu cuenta</string>
+    <string name="login_username">Usuario</string>
+    <string name="login_username_hint">Ingresa tu usuario</string>
+    <string name="login_password">Contraseña</string>
+    <string name="login_password_hint">Ingresa tu contraseña</string>
+    <string name="login_sign_in">Iniciar sesión</string>
+    <string name="logout">Salir</string>
+    <string name="logout_question">¿Desea cerrar sesión?</string>
+    <string name="per_hour">/ hora</string>
+    <string name="opening_days">Días de apertura</string>
+    <string name="monday_short">Lun</string>
+    <string name="tuesday_short">Mar</string>
+    <string name="wednesday_short">Mié</string>
+    <string name="thursday_short">Jue</string>
+    <string name="friday_short">Vie</string>
+    <string name="saturday_short">Sáb</string>
+    <string name="sunday_short">Dom</string>
+    <string name="every_day">Todos los días</string>
+    <string name="open_24_hours">Abierto 24 horas</string>
+    <string name="opens_at">Abre a las</string>
+    <string name="closes_at">Cierra a las</string>
+    <string name="select_opening_days">Seleccione los días de apertura</string>
 </resources>

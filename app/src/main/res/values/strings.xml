@@ -53,7 +53,6 @@
     <string name="rating_miramar">4.0 (8)</string>
     <string name="rating_utn">4.8 (20)</string>
     <string name="opening_hours">6:00 a.m. - 10:00 p.m.</string>
-    <string name="open_24_hours">24 hours</string>
     <string name="edit_parking">Edit parking</string>
     <string name="change_photo">Change photo</string>
     <string name="customize_search">Customize your parking search</string>
@@ -76,5 +75,30 @@
     <string name="menu_icon">☰</string>
     <string name="location_central">Downtown, Puntarenas</string>
     <string name="schedule_value">6:00 AM - 10:00 PM</string>
-
+    <string name="no_parkings_available">No parkings available</string>
+    <string name="parking_hourly_price">₡%1$.2f / hour</string>
+    <string name="login_subtitle">Find your parking space</string>
+    <string name="login_welcome">Welcome back</string>
+    <string name="login_description">Sign in to your account</string>
+    <string name="login_username">Username</string>
+    <string name="login_username_hint">Enter your username</string>
+    <string name="login_password">Password</string>
+    <string name="login_password_hint">Enter your password</string>
+    <string name="login_sign_in">Sign in</string>
+    <string name="logout">Sign out</string>
+    <string name="logout_question">Do you want to sign out?</string>
+    <string name="per_hour">/ hour</string>
+    <string name="opening_days">Opening days</string>
+    <string name="monday_short">Mon</string>
+    <string name="tuesday_short">Tue</string>
+    <string name="wednesday_short">Wed</string>
+    <string name="thursday_short">Thu</string>
+    <string name="friday_short">Fri</string>
+    <string name="saturday_short">Sat</string>
+    <string name="sunday_short">Sun</string>
+    <string name="every_day">Every day</string>
+    <string name="open_24_hours">Open 24 hours</string>
+    <string name="opens_at">Opens at</string>
+    <string name="closes_at">Closes at</string>
+    <string name="select_opening_days">Select the opening days</string>
 </resources>
