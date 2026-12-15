@@ -13,17 +13,22 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.myappparkspot.Util.Util
 import com.example.myappparkspot.Util.SessionManager
-import com.example.myappparkspot.data.memory.ParkingRepositoryProvider
 import com.example.myappparkspot.domain.model.ParkingType
 import com.example.myappparkspot.domain.model.VehicleType
 import com.example.myappparkspot.viewmodel.ParkingViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
@@ -49,6 +54,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var layoutQuickFilters: View
     private lateinit var layoutActiveFilters: LinearLayout
     private lateinit var btnResetAdvancedFilters: Button
+
+    private var loadParkingsJob: Job? = null
 
     private var selectedFilter = "ALL"
 
@@ -140,9 +147,10 @@ class MainActivity : AppCompatActivity() {
 
         setContentView(R.layout.activity_main)
 
-        parkingViewModel = ParkingViewModel(
-            ParkingRepositoryProvider.repository
-        )
+        parkingViewModel = ViewModelProvider(
+            this,
+            ParkingViewModel.Factory(application)
+        )[ParkingViewModel::class.java]
 
         initializeComponents()
         initializeEvents()
@@ -265,27 +273,22 @@ class MainActivity : AppCompatActivity() {
         }
 
         btnAll.setOnClickListener {
-
             selectQuickFilter("ALL")
         }
 
         btnCar.setOnClickListener {
-
             selectQuickFilter("CAR")
         }
 
         btnMotorcycle.setOnClickListener {
-
             selectQuickFilter("MOTORCYCLE")
         }
 
         btnFree.setOnClickListener {
-
             selectQuickFilter("FREE")
         }
 
         btnPaid.setOnClickListener {
-
             selectQuickFilter("PAID")
         }
 
@@ -306,7 +309,6 @@ class MainActivity : AppCompatActivity() {
                     before: Int,
                     count: Int
                 ) {
-
                     loadParkings()
                 }
 
@@ -403,116 +405,145 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        var parkings = parkingViewModel.getParkings()
+        loadParkingsJob?.cancel()
 
-        if (!SessionManager.isAdmin()) {
+        loadParkingsJob = lifecycleScope.launch {
 
-            if (advancedFiltersActive) {
+            try {
 
-                parkings = parkingViewModel.filterParkings(
-                    vehicleFilter,
-                    parkingTypeFilter,
-                    minimumPrice,
-                    maximumPrice,
-                    locationFilter,
-                    openingDay,
-                    filterTime,
-                    selectedHour,
-                    selectedMinute
-                )
+                var parkings = if (
+                    !SessionManager.isAdmin() &&
+                    advancedFiltersActive
+                ) {
 
-            } else {
+                    parkingViewModel.filterParkings(
+                        vehicleFilter,
+                        parkingTypeFilter,
+                        minimumPrice,
+                        maximumPrice,
+                        locationFilter,
+                        openingDay,
+                        filterTime,
+                        selectedHour,
+                        selectedMinute
+                    )
 
-                when (selectedFilter) {
+                } else {
 
-                    "CAR" -> {
+                    parkingViewModel.getParkings()
+                }
 
-                        parkings = parkings.filter {
+                if (!SessionManager.isAdmin() &&
+                    !advancedFiltersActive
+                ) {
 
-                            it.vehicleType == VehicleType.CAR ||
-                                    it.vehicleType == VehicleType.BOTH
+                    when (selectedFilter) {
+
+                        "CAR" -> {
+
+                            parkings = parkings.filter {
+
+                                it.vehicleType == VehicleType.CAR ||
+                                        it.vehicleType == VehicleType.BOTH
+                            }
                         }
-                    }
 
-                    "MOTORCYCLE" -> {
+                        "MOTORCYCLE" -> {
 
-                        parkings = parkings.filter {
+                            parkings = parkings.filter {
 
-                            it.vehicleType == VehicleType.MOTORCYCLE ||
-                                    it.vehicleType == VehicleType.BOTH
+                                it.vehicleType == VehicleType.MOTORCYCLE ||
+                                        it.vehicleType == VehicleType.BOTH
+                            }
                         }
-                    }
 
-                    "FREE" -> {
+                        "FREE" -> {
 
-                        parkings = parkings.filter {
+                            parkings = parkings.filter {
 
-                            it.parkingType == ParkingType.FREE
+                                it.parkingType == ParkingType.FREE
+                            }
                         }
-                    }
 
-                    "PAID" -> {
+                        "PAID" -> {
 
-                        parkings = parkings.filter {
+                            parkings = parkings.filter {
 
-                            it.parkingType == ParkingType.PAID
+                                it.parkingType == ParkingType.PAID
+                            }
                         }
                     }
                 }
-            }
-        }
 
-        val search =
-            txtSearch.text.toString().trim()
+                val search =
+                    txtSearch.text.toString().trim()
 
-        if (search.isNotEmpty()) {
+                if (search.isNotEmpty()) {
 
-            parkings = parkings.filter { parking ->
+                    parkings = parkings.filter { parking ->
 
-                parking.name.contains(
-                    search,
-                    ignoreCase = true
-                ) ||
-
-                        parking.address.contains(
+                        parking.name.contains(
                             search,
                             ignoreCase = true
-                        )
+                        ) ||
+
+                                parking.address.contains(
+                                    search,
+                                    ignoreCase = true
+                                )
+                    }
+                }
+
+                if (!SessionManager.isLoggedIn()) {
+                    return@launch
+                }
+
+                rvParkings.adapter = ParkingListAdapter(
+                    parkings
+                ) { parking ->
+
+                    val intent = Intent(
+                        this@MainActivity,
+                        ParkingDetailActivity::class.java
+                    )
+
+                    intent.putExtra(
+                        "parkingId",
+                        parking.id
+                    )
+
+                    startActivity(intent)
+                }
+
+                if (parkings.isEmpty()) {
+
+                    txtEmptyParkings.visibility =
+                        View.VISIBLE
+
+                    rvParkings.visibility =
+                        View.GONE
+
+                } else {
+
+                    txtEmptyParkings.visibility =
+                        View.GONE
+
+                    rvParkings.visibility =
+                        View.VISIBLE
+                }
+
+            } catch (e: CancellationException) {
+
+                throw e
+
+            } catch (e: Exception) {
+
+                Toast.makeText(
+                    this@MainActivity,
+                    getString(R.string.error_loading_parking),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
-        }
-
-        rvParkings.adapter = ParkingListAdapter(
-            parkings
-        ) { parking ->
-
-            val intent = Intent(
-                this,
-                ParkingDetailActivity::class.java
-            )
-
-            intent.putExtra(
-                "parkingId",
-                parking.id
-            )
-
-            startActivity(intent)
-        }
-
-        if (parkings.isEmpty()) {
-
-            txtEmptyParkings.visibility =
-                View.VISIBLE
-
-            rvParkings.visibility =
-                View.GONE
-
-        } else {
-
-            txtEmptyParkings.visibility =
-                View.GONE
-
-            rvParkings.visibility =
-                View.VISIBLE
         }
     }
 
@@ -610,6 +641,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun logout() {
+
+        loadParkingsJob?.cancel()
 
         resetAdvancedFilters()
 

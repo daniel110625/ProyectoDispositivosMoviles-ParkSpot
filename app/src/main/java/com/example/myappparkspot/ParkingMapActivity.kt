@@ -1,3 +1,4 @@
+
 package com.example.myappparkspot
 
 import android.content.Intent
@@ -5,13 +6,17 @@ import android.os.Bundle
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.myappparkspot.Util.SessionManager
 import com.example.myappparkspot.Util.Util
-import com.example.myappparkspot.data.memory.ParkingRepositoryProvider
 import com.example.myappparkspot.viewmodel.ParkingViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 class ParkingMapActivity : AppCompatActivity() {
 
@@ -36,9 +41,10 @@ class ParkingMapActivity : AppCompatActivity() {
 
         setContentView(R.layout.activity_parking_map)
 
-        parkingViewModel = ParkingViewModel(
-            ParkingRepositoryProvider.repository
-        )
+        parkingViewModel = ViewModelProvider(
+            this,
+            ParkingViewModel.Factory(application)
+        )[ParkingViewModel::class.java]
 
         initializeComponents()
         initializeEvents()
@@ -72,6 +78,7 @@ class ParkingMapActivity : AppCompatActivity() {
         super.onResume()
 
         if (!SessionManager.isLoggedIn()) {
+
             finish()
             return
         }
@@ -81,38 +88,67 @@ class ParkingMapActivity : AppCompatActivity() {
 
     private fun loadParkings() {
 
-        val parkings = parkingViewModel.getParkings()
+        lifecycleScope.launch {
 
-        txtMapParkingCount.text = getString(
-            R.string.parking_count,
-            parkings.size
-        )
+            try {
 
-        rvMapParkings.adapter =
-            ParkingListAdapter(parkings) { parking ->
+                val parkings =
+                    parkingViewModel.getParkings()
 
-                val intent = Intent(
-                    this,
-                    ParkingDetailActivity::class.java
+                if (!SessionManager.isLoggedIn()) {
+                    return@launch
+                }
+
+                txtMapParkingCount.text = getString(
+                    R.string.parking_count,
+                    parkings.size
                 )
 
-                intent.putExtra(
-                    "parkingId",
-                    parking.id
-                )
+                rvMapParkings.adapter =
+                    ParkingListAdapter(parkings) { parking ->
 
-                startActivity(intent)
+                        val intent = Intent(
+                            this@ParkingMapActivity,
+                            ParkingDetailActivity::class.java
+                        )
+
+                        intent.putExtra(
+                            "parkingId",
+                            parking.id
+                        )
+
+                        startActivity(intent)
+                    }
+
+                if (parkings.isEmpty()) {
+
+                    txtEmptyMapParkings.visibility =
+                        View.VISIBLE
+
+                    rvMapParkings.visibility =
+                        View.GONE
+
+                } else {
+
+                    txtEmptyMapParkings.visibility =
+                        View.GONE
+
+                    rvMapParkings.visibility =
+                        View.VISIBLE
+                }
+
+            } catch (e: CancellationException) {
+
+                throw e
+
+            } catch (e: Exception) {
+
+                Toast.makeText(
+                    this@ParkingMapActivity,
+                    getString(R.string.error_loading_parking),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
-
-        if (parkings.isEmpty()) {
-
-            txtEmptyMapParkings.visibility = View.VISIBLE
-            rvMapParkings.visibility = View.GONE
-
-        } else {
-
-            txtEmptyMapParkings.visibility = View.GONE
-            rvMapParkings.visibility = View.VISIBLE
         }
     }
 }

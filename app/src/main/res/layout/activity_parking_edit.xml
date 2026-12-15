@@ -54,9 +54,10 @@
             <!-- Title -->
 
             <TextView
+                android:id="@+id/txtFormTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/edit_parking"
+                android:text="@string/register_parking"
                 android:textColor="#081A3A"
                 android:textSize="24sp"
                 android:textStyle="bold" />
@@ -656,7 +657,7 @@
 
             </LinearLayout>
 
-            <!-- Update button -->
+            <!-- Save or update button -->
 
             <LinearLayout
                 android:id="@+id/btnUpdate"
@@ -673,12 +674,13 @@
                     android:layout_height="25dp"
                     android:layout_marginEnd="9dp"
                     android:src="@drawable/ic_save"
-                    android:contentDescription="@string/update" />
+                    android:importantForAccessibility="no" />
 
                 <TextView
+                    android:id="@+id/lblSaveUpdate"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/update"
+                    android:text="@string/save"
                     android:textColor="@color/white"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -691,11 +693,25 @@
                 android:id="@+id/btnDelete"
                 android:layout_width="match_parent"
                 android:layout_height="58dp"
-                android:layout_marginBottom="20dp"
+                android:layout_marginBottom="12dp"
                 android:backgroundTint="#D32F2F"
                 android:text="@string/delete_parking"
                 android:textAllCaps="false"
-                android:textColor="@color/white" />
+                android:textColor="@color/white"
+                android:visibility="gone" />
+
+            <!-- Clear form button -->
+
+            <Button
+                android:id="@+id/btnClear"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginBottom="20dp"
+                android:backgroundTint="#64748B"
+                android:text="@string/clear_form"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="16sp" />
 
         </LinearLayout>
 

@@ -1,9 +1,11 @@
+
 package com.example.myappparkspot
 
 import android.os.Bundle
 import android.app.TimePickerDialog
 import android.graphics.Color
 import android.graphics.Typeface
+import android.view.View
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
@@ -14,13 +16,16 @@ import android.widget.Toast
 import android.text.Editable
 import android.text.TextWatcher
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import com.example.myappparkspot.Util.Util
 import com.example.myappparkspot.Util.SessionManager
-import com.example.myappparkspot.data.memory.ParkingRepositoryProvider
 import com.example.myappparkspot.domain.model.Parking
 import com.example.myappparkspot.domain.model.ParkingType
 import com.example.myappparkspot.domain.model.VehicleType
 import com.example.myappparkspot.viewmodel.ParkingViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import java.util.Locale
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -34,6 +39,9 @@ class ParkingEditActivity : AppCompatActivity() {
     private lateinit var txtAddress: EditText
     private lateinit var txtPrice: EditText
     private lateinit var txtLocationReference: TextView
+
+    private lateinit var txtFormTitle: TextView
+    private lateinit var lblSaveUpdate: TextView
 
     private lateinit var chkMonday: CheckBox
     private lateinit var chkTuesday: CheckBox
@@ -50,6 +58,11 @@ class ParkingEditActivity : AppCompatActivity() {
     private lateinit var btnClosingTime: Button
     private lateinit var txtScheduleSummary: TextView
 
+    private lateinit var btnSearch: Button
+    private lateinit var btnUpdate: LinearLayout
+    private lateinit var btnDelete: Button
+    private lateinit var btnClear: Button
+
     private var openingHour = 6
     private var openingMinute = 0
     private var closingHour = 22
@@ -57,6 +70,7 @@ class ParkingEditActivity : AppCompatActivity() {
 
     private var updatingDays = false
     private var isEditMode = false
+    private var isProcessing = false
 
     private var selectedVehicleType = VehicleType.CAR
     private var selectedParkingType = ParkingType.FREE
@@ -72,9 +86,10 @@ class ParkingEditActivity : AppCompatActivity() {
 
         setContentView(R.layout.activity_parking_edit)
 
-        parkingViewModel = ParkingViewModel(
-            ParkingRepositoryProvider.repository
-        )
+        parkingViewModel = ViewModelProvider(
+            this,
+            ParkingViewModel.Factory(application)
+        )[ParkingViewModel::class.java]
 
         initializeComponents()
         initializeEvents()
@@ -83,6 +98,7 @@ class ParkingEditActivity : AppCompatActivity() {
         updateParkingTypeSelection()
         updateScheduleSummary()
         updateLocationReference()
+        updateFormMode()
 
         val parkingId = intent.getIntExtra("parkingId", -1)
 
@@ -101,7 +117,11 @@ class ParkingEditActivity : AppCompatActivity() {
         txtAddress = findViewById(R.id.txtAddress)
         txtPrice = findViewById(R.id.txtPrice)
 
-        txtLocationReference = findViewById(R.id.txtLocationReference)
+        txtLocationReference =
+            findViewById(R.id.txtLocationReference)
+
+        txtFormTitle = findViewById(R.id.txtFormTitle)
+        lblSaveUpdate = findViewById(R.id.lblSaveUpdate)
 
         chkMonday = findViewById(R.id.chkMonday)
         chkTuesday = findViewById(R.id.chkTuesday)
@@ -117,63 +137,80 @@ class ParkingEditActivity : AppCompatActivity() {
         btnOpeningTime = findViewById(R.id.btnOpeningTime)
         btnClosingTime = findViewById(R.id.btnClosingTime)
 
-        txtScheduleSummary = findViewById(R.id.txtScheduleSummary)
+        txtScheduleSummary =
+            findViewById(R.id.txtScheduleSummary)
+
+        btnSearch = findViewById(R.id.btnSearch)
+        btnUpdate = findViewById(R.id.btnUpdate)
+        btnDelete = findViewById(R.id.btnDelete)
+        btnClear = findViewById(R.id.btnClear)
     }
 
     private fun initializeEvents() {
 
         findViewById<ImageView>(R.id.btnBack).setOnClickListener {
+
             finish()
         }
 
-        findViewById<Button>(R.id.btnSearch).setOnClickListener {
+        btnSearch.setOnClickListener {
+
             searchParking(txtParkingId.text.toString().trim())
         }
 
         findViewById<LinearLayout>(R.id.btnCar).setOnClickListener {
+
             selectedVehicleType = VehicleType.CAR
             updateVehicleSelection()
         }
 
         findViewById<LinearLayout>(R.id.btnMotorcycle).setOnClickListener {
+
             selectedVehicleType = VehicleType.MOTORCYCLE
             updateVehicleSelection()
         }
 
         findViewById<LinearLayout>(R.id.btnBoth).setOnClickListener {
+
             selectedVehicleType = VehicleType.BOTH
             updateVehicleSelection()
         }
 
         findViewById<LinearLayout>(R.id.btnFree).setOnClickListener {
+
             selectedParkingType = ParkingType.FREE
             updateParkingTypeSelection()
         }
 
         findViewById<LinearLayout>(R.id.btnPaid).setOnClickListener {
+
             selectedParkingType = ParkingType.PAID
             updateParkingTypeSelection()
         }
 
-        findViewById<LinearLayout>(R.id.btnUpdate).setOnClickListener {
+        btnUpdate.setOnClickListener {
 
-            if (isEditMode) {
+            if (!isProcessing) {
 
-                Util.showDialogCondition(
-                    this,
-                    getString(R.string.update_parking_question)
-                ) {
-                    updateParking()
+                if (isEditMode) {
+
+                    Util.showDialogCondition(
+                        this,
+                        getString(R.string.update_parking_question)
+                    ) {
+                        updateParking()
+                    }
+
+                } else {
+
+                    saveParking()
                 }
-
-            } else {
-                showMessage(getString(R.string.search_parking_first))
             }
         }
 
-        findViewById<Button>(R.id.btnDelete).setOnClickListener {
+        btnDelete.setOnClickListener {
 
-            if (isEditMode) {
+            if (isEditMode && !isProcessing) {
 
                 Util.showDialogCondition(
                     this,
@@ -181,9 +218,14 @@ class ParkingEditActivity : AppCompatActivity() {
                 ) {
                     deleteParking()
                 }
+            }
+        }
 
-            } else {
-                showMessage(getString(R.string.search_parking_first))
+        btnClear.setOnClickListener {
+
+            if (!isProcessing) {
+
+                clearFields()
             }
         }
 
@@ -203,6 +245,7 @@ class ParkingEditActivity : AppCompatActivity() {
                 before: Int,
                 count: Int
             ) {
+
                 updateLocationReference()
             }
 
@@ -211,6 +254,32 @@ class ParkingEditActivity : AppCompatActivity() {
         })
 
         initializeScheduleEvents()
+    }
+
+    private fun updateFormMode() {
+
+        if (isEditMode) {
+
+            txtFormTitle.text =
+                getString(R.string.edit_parking)
+
+            lblSaveUpdate.text =
+                getString(R.string.update)
+
+            btnDelete.visibility = View.VISIBLE
+
+        } else {
+
+            txtFormTitle.text =
+                getString(R.string.register_parking)
+
+            lblSaveUpdate.text =
+                getString(R.string.save)
+
+            btnDelete.visibility = View.GONE
+        }
+
+        setProcessing(isProcessing)
     }
 
     private fun updateLocationReference() {
@@ -228,43 +297,241 @@ class ParkingEditActivity : AppCompatActivity() {
         }
     }
 
+    private fun setProcessing(processing: Boolean) {
+
+        isProcessing = processing
+
+        btnSearch.isEnabled =
+            !processing && !isEditMode
+
+        btnUpdate.isEnabled = !processing
+
+        btnDelete.isEnabled =
+            !processing && isEditMode
+
+        btnClear.isEnabled = !processing
+
+        txtParkingId.isEnabled =
+            !processing && !isEditMode
+    }
+
     private fun searchParking(id: String) {
+
+        if (!SessionManager.isAdmin() ||
+            isProcessing ||
+            isEditMode
+        ) {
+            return
+        }
 
         val parkingId = id.toIntOrNull()
 
-        if (parkingId == null) {
-            showMessage(getString(R.string.invalid_parking_id))
+        if (parkingId == null || parkingId <= 0) {
+
+            showMessage(
+                getString(R.string.invalid_parking_id)
+            )
+
             return
         }
 
-        val parking = parkingViewModel.getParkingById(parkingId)
+        setProcessing(true)
 
-        if (parking == null) {
-            showMessage(getString(R.string.parking_not_found))
+        lifecycleScope.launch {
+
+            try {
+
+                val parking =
+                    parkingViewModel.getParkingById(parkingId)
+
+                if (parking == null) {
+
+                    showMessage(
+                        getString(R.string.parking_not_found)
+                    )
+
+                    return@launch
+                }
+
+                isEditMode = true
+
+                txtParkingId.setText(parking.id.toString())
+
+                txtParkingName.setText(parking.name)
+                txtAddress.setText(parking.address)
+                txtPrice.setText(parking.pricePerHour.toString())
+
+                updateLocationReference()
+
+                selectedVehicleType = parking.vehicleType
+                selectedParkingType = parking.parkingType
+
+                updateVehicleSelection()
+                updateParkingTypeSelection()
+
+                loadSchedule(parking.openingHours)
+
+                updateFormMode()
+
+                showMessage(
+                    getString(R.string.parking_found_successfully)
+                )
+
+            } catch (e: CancellationException) {
+
+                throw e
+
+            } catch (e: Exception) {
+
+                showMessage(
+                    getString(R.string.error_loading_parking)
+                )
+
+            } finally {
+
+                setProcessing(false)
+            }
+        }
+    }
+
+    private fun saveParking() {
+
+        if (!SessionManager.isAdmin() ||
+            isProcessing ||
+            isEditMode
+        ) {
             return
         }
 
-        isEditMode = true
-        txtParkingId.isEnabled = false
+        val id = txtParkingId.text.toString().trim().toIntOrNull()
 
-        txtParkingName.setText(parking.name)
-        txtAddress.setText(parking.address)
-        txtPrice.setText(parking.pricePerHour.toString())
+        if (id == null || id <= 0) {
 
-        updateLocationReference()
+            showMessage(
+                getString(R.string.invalid_parking_id)
+            )
 
-        selectedVehicleType = parking.vehicleType
-        selectedParkingType = parking.parkingType
+            return
+        }
 
-        updateVehicleSelection()
-        updateParkingTypeSelection()
+        val name = txtParkingName.text.toString().trim()
+        val address = txtAddress.text.toString().trim()
+        val openingHours = buildSchedule()
 
-        loadSchedule(parking.openingHours)
+        if (name.isEmpty() ||
+            address.isEmpty() ||
+            openingHours.isEmpty()
+        ) {
 
-        showMessage(getString(R.string.parking_found_successfully))
+            showMessage(
+                getString(R.string.required_fields)
+            )
+
+            return
+        }
+
+        if (!chkOpen24Hours.isChecked &&
+            openingHour == closingHour &&
+            openingMinute == closingMinute
+        ) {
+
+            showMessage(
+                getString(R.string.equal_opening_closing_times)
+            )
+
+            return
+        }
+
+        val price = if (
+            selectedParkingType == ParkingType.FREE
+        ) {
+
+            0.0
+
+        } else {
+
+            val enteredPrice =
+                txtPrice.text.toString().toDoubleOrNull()
+
+            if (enteredPrice == null ||
+                !enteredPrice.isFinite() ||
+                enteredPrice <= 0
+            ) {
+
+                showMessage(
+                    getString(R.string.invalid_price)
+                )
+
+                return
+            }
+
+            enteredPrice
+        }
+
+        val vehicleType = selectedVehicleType
+        val parkingType = selectedParkingType
+
+        setProcessing(true)
+
+        lifecycleScope.launch {
+
+            try {
+
+                val existingParking =
+                    parkingViewModel.getParkingById(id)
+
+                if (existingParking != null) {
+
+                    showMessage(
+                        getString(R.string.parking_already_exists)
+                    )
+
+                    return@launch
+                }
+
+                val parking = Parking(
+                    id = id,
+                    name = name,
+                    address = address,
+                    pricePerHour = price,
+                    vehicleType = vehicleType,
+                    parkingType = parkingType,
+                    openingHours = openingHours,
+                    imageUri = null,
+                    latitude = 0.0,
+                    longitude = 0.0
+                )
+
+                parkingViewModel.createParking(parking)
+
+                showMessage(
+                    getString(R.string.parking_saved_successfully)
+                )
+
+                clearFields()
+
+            } catch (e: CancellationException) {
+
+                throw e
+
+            } catch (e: Exception) {
+
+                showMessage(
+                    getString(R.string.error_saving_parking)
+                )
+
+            } finally {
+
+                setProcessing(false)
+            }
+        }
     }
 
     private fun updateParking() {
+
+        if (!SessionManager.isAdmin() || isProcessing) {
+            return
+        }
 
         val id = txtParkingId.text.toString().toIntOrNull()
 
@@ -280,7 +547,11 @@ class ParkingEditActivity : AppCompatActivity() {
             address.isEmpty() ||
             openingHours.isEmpty()
         ) {
-            showMessage(getString(R.string.required_fields))
+
+            showMessage(
+                getString(R.string.required_fields)
+            )
+
             return
         }
 
@@ -288,65 +559,106 @@ class ParkingEditActivity : AppCompatActivity() {
             openingHour == closingHour &&
             openingMinute == closingMinute
         ) {
+
             showMessage(
                 getString(R.string.equal_opening_closing_times)
             )
+
             return
         }
 
-        val price = if (selectedParkingType == ParkingType.FREE) {
+        val price = if (
+            selectedParkingType == ParkingType.FREE
+        ) {
 
             0.0
 
         } else {
 
-            val enteredPrice = txtPrice.text.toString().toDoubleOrNull()
+            val enteredPrice =
+                txtPrice.text.toString().toDoubleOrNull()
 
-            if (enteredPrice == null || enteredPrice <= 0) {
-                showMessage(getString(R.string.invalid_price))
+            if (enteredPrice == null ||
+                !enteredPrice.isFinite() ||
+                enteredPrice <= 0
+            ) {
+
+                showMessage(
+                    getString(R.string.invalid_price)
+                )
+
                 return
             }
 
             enteredPrice
         }
 
-        val existingParking = parkingViewModel.getParkingById(id)
+        val vehicleType = selectedVehicleType
+        val parkingType = selectedParkingType
 
-        if (existingParking == null) {
-            showMessage(getString(R.string.parking_not_found))
-            return
-        }
+        setProcessing(true)
 
-        val parking = Parking(
-            id = id,
-            name = name,
-            address = address,
-            pricePerHour = price,
-            vehicleType = selectedVehicleType,
-            parkingType = selectedParkingType,
-            openingHours = openingHours,
-            imageUri = existingParking.imageUri,
-            latitude = existingParking.latitude,
-            longitude = existingParking.longitude
-        )
+        lifecycleScope.launch {
 
-        try {
+            try {
 
-            parkingViewModel.updateParking(parking)
+                val existingParking =
+                    parkingViewModel.getParkingById(id)
 
-            showMessage(
-                getString(R.string.parking_updated_successfully)
-            )
+                if (existingParking == null) {
 
-            clearFields()
+                    showMessage(
+                        getString(R.string.parking_not_found)
+                    )
 
-        } catch (e: Exception) {
+                    return@launch
+                }
 
-            showMessage(getString(R.string.error_updating_parking))
+                val parking = Parking(
+                    id = id,
+                    name = name,
+                    address = address,
+                    pricePerHour = price,
+                    vehicleType = vehicleType,
+                    parkingType = parkingType,
+                    openingHours = openingHours,
+                    imageUri = existingParking.imageUri,
+                    latitude = existingParking.latitude,
+                    longitude = existingParking.longitude
+                )
+
+                parkingViewModel.updateParking(parking)
+
+                showMessage(
+                    getString(R.string.parking_updated_successfully)
+                )
+
+                clearFields()
+
+                finish()
+
+            } catch (e: CancellationException) {
+
+                throw e
+
+            } catch (e: Exception) {
+
+                showMessage(
+                    getString(R.string.error_updating_parking)
+                )
+
+            } finally {
+
+                setProcessing(false)
+            }
         }
     }
 
     private fun deleteParking() {
+
+        if (!SessionManager.isAdmin() || isProcessing) {
+            return
+        }
 
         val id = txtParkingId.text.toString().toIntOrNull()
 
@@ -354,19 +666,36 @@ class ParkingEditActivity : AppCompatActivity() {
             return
         }
 
-        try {
+        setProcessing(true)
 
-            parkingViewModel.removeParking(id)
+        lifecycleScope.launch {
 
-            showMessage(
-                getString(R.string.parking_deleted_successfully)
-            )
+            try {
 
-            clearFields()
+                parkingViewModel.removeParking(id)
 
-        } catch (e: Exception) {
+                showMessage(
+                    getString(R.string.parking_deleted_successfully)
+                )
 
-            showMessage(getString(R.string.error_deleting_parking))
+                clearFields()
+
+                finish()
+
+            } catch (e: CancellationException) {
+
+                throw e
+
+            } catch (e: Exception) {
+
+                showMessage(
+                    getString(R.string.error_deleting_parking)
+                )
+
+            } finally {
+
+                setProcessing(false)
+            }
         }
     }
 
@@ -374,7 +703,6 @@ class ParkingEditActivity : AppCompatActivity() {
 
         isEditMode = false
 
-        txtParkingId.isEnabled = true
         txtParkingId.text.clear()
         txtParkingName.text.clear()
         txtAddress.text.clear()
@@ -400,10 +728,16 @@ class ParkingEditActivity : AppCompatActivity() {
 
         chkOpen24Hours.isChecked = false
 
+        btnOpeningTime.isEnabled = true
+        btnClosingTime.isEnabled = true
+
         updateVehicleSelection()
         updateParkingTypeSelection()
         updateScheduleSummary()
         updateLocationReference()
+        updateFormMode()
+
+        txtParkingId.requestFocus()
     }
 
     private fun updateVehicleSelection() {
@@ -463,7 +797,9 @@ class ParkingEditActivity : AppCompatActivity() {
 
         if (selectedParkingType == ParkingType.FREE) {
 
-            btnFree.setBackgroundResource(R.drawable.bg_free_option)
+            btnFree.setBackgroundResource(
+                R.drawable.bg_free_option
+            )
 
             lblFree.setTextColor(Color.parseColor("#16A13A"))
             lblFree.setTypeface(null, Typeface.BOLD)
@@ -481,6 +817,7 @@ class ParkingEditActivity : AppCompatActivity() {
             txtPrice.isEnabled = true
 
             if (txtPrice.text.toString().toDoubleOrNull() == 0.0) {
+
                 txtPrice.text.clear()
             }
         }
@@ -544,10 +881,12 @@ class ParkingEditActivity : AppCompatActivity() {
         }
 
         btnOpeningTime.setOnClickListener {
+
             selectTime(true)
         }
 
         btnClosingTime.setOnClickListener {
+
             selectTime(false)
         }
     }
@@ -613,6 +952,7 @@ class ParkingEditActivity : AppCompatActivity() {
         getDayCheckBoxes().forEachIndexed { index, checkBox ->
 
             if (checkBox.isChecked) {
+
                 selectedDays.add(dayNames[index])
             }
         }
@@ -640,7 +980,6 @@ class ParkingEditActivity : AppCompatActivity() {
         return "$days | $hours"
     }
 
-
     private fun updateScheduleSummary() {
 
         btnOpeningTime.text =
@@ -652,8 +991,11 @@ class ParkingEditActivity : AppCompatActivity() {
         val schedule = buildSchedule()
 
         txtScheduleSummary.text = if (schedule.isEmpty()) {
+
             getString(R.string.select_opening_days)
+
         } else {
+
             Util.translateSchedule(this, schedule)
         }
     }
@@ -683,7 +1025,9 @@ class ParkingEditActivity : AppCompatActivity() {
 
             updateScheduleSummary()
 
-            showMessage(getString(R.string.select_schedule_again))
+            showMessage(
+                getString(R.string.select_schedule_again)
+            )
 
             return
         }
@@ -735,7 +1079,9 @@ class ParkingEditActivity : AppCompatActivity() {
 
             } else {
 
-                showMessage(getString(R.string.select_schedule_again))
+                showMessage(
+                    getString(R.string.select_schedule_again)
+                )
             }
         }
 
@@ -755,6 +1101,8 @@ class ParkingEditActivity : AppCompatActivity() {
                 "hh:mm a",
                 Locale.US
             )
+
+            formatter.isLenient = false
 
             val date = formatter.parse(time)
 
@@ -781,7 +1129,9 @@ class ParkingEditActivity : AppCompatActivity() {
 
         } catch (e: Exception) {
 
-            showMessage(getString(R.string.invalid_saved_time))
+            showMessage(
+                getString(R.string.invalid_saved_time)
+            )
         }
     }
 

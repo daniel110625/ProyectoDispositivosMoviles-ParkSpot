@@ -1,28 +1,47 @@
 
 package com.example.myappparkspot.viewmodel
 
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.example.myappparkspot.ParkSpotApp
 import com.example.myappparkspot.domain.model.Parking
 import com.example.myappparkspot.domain.model.ParkingType
 import com.example.myappparkspot.domain.model.VehicleType
 import com.example.myappparkspot.domain.repository.IParkingRepository
 import com.example.myappparkspot.Util.SessionManager
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
-class ParkingViewModel(private val repository: IParkingRepository) :
-    ViewModel() {
+class ParkingViewModel(application: Application) :
+    AndroidViewModel(application) {
 
-    fun getParkings(): List<Parking> {
-        return repository.getAll()
+    private val repository: IParkingRepository =
+        (application as ParkSpotApp).parkingRepository
+
+    val parkings: StateFlow<List<Parking>> =
+        repository.getAll().stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            emptyList()
+        )
+
+    suspend fun getParkings(): List<Parking> {
+        return repository.getAll().first()
     }
 
-    fun getParkingById(id: Int): Parking? {
+    suspend fun getParkingById(id: Int): Parking? {
         return repository.getById(id)
     }
 
-    fun createParking(parking: Parking) {
+    suspend fun createParking(parking: Parking) {
 
         if (!SessionManager.isAdmin()) {
             throw Exception(
@@ -30,20 +49,17 @@ class ParkingViewModel(private val repository: IParkingRepository) :
             )
         }
 
-        try {
-            if (repository.getById(parking.id) == null)
-                repository.add(parking)
-            else
-                throw Exception(
-                    "The parking is duplicated. " +
-                            "Please add a new one."
-                )
-        } catch (e: Exception) {
-            throw e
+        if (repository.getById(parking.id) == null) {
+            repository.add(parking)
+        } else {
+            throw Exception(
+                "The parking is duplicated. " +
+                        "Please add a new one."
+            )
         }
     }
 
-    fun updateParking(parking: Parking) {
+    suspend fun updateParking(parking: Parking) {
 
         if (!SessionManager.isAdmin()) {
             throw Exception(
@@ -51,20 +67,17 @@ class ParkingViewModel(private val repository: IParkingRepository) :
             )
         }
 
-        try {
-            if (repository.getById(parking.id) != null)
-                repository.update(parking)
-            else
-                throw Exception(
-                    "It's not possible to update the parking " +
-                            "because it does not exist."
-                )
-        } catch (e: Exception) {
-            throw e
+        if (repository.getById(parking.id) != null) {
+            repository.update(parking)
+        } else {
+            throw Exception(
+                "It's not possible to update the parking " +
+                        "because it does not exist."
+            )
         }
     }
 
-    fun removeParking(id: Int) {
+    suspend fun removeParking(id: Int) {
 
         if (!SessionManager.isAdmin()) {
             throw Exception(
@@ -72,20 +85,17 @@ class ParkingViewModel(private val repository: IParkingRepository) :
             )
         }
 
-        try {
-            if (repository.getById(id) != null)
-                repository.delete(id)
-            else
-                throw Exception(
-                    "It's not possible to delete the parking " +
-                            "because it does not exist."
-                )
-        } catch (e: Exception) {
-            throw e
+        if (repository.getById(id) != null) {
+            repository.delete(id)
+        } else {
+            throw Exception(
+                "It's not possible to delete the parking " +
+                        "because it does not exist."
+            )
         }
     }
 
-    fun filterParkings(
+    suspend fun filterParkings(
         vehicleFilter: String,
         parkingTypeFilter: String,
         minimumPrice: Double,
@@ -97,13 +107,13 @@ class ParkingViewModel(private val repository: IParkingRepository) :
         selectedMinute: Int
     ): List<Parking> {
 
-        var parkings = getParkings()
-
         if (!SessionManager.isLoggedIn() ||
             SessionManager.isAdmin()
         ) {
             return emptyList()
         }
+
+        var parkings = getParkings()
 
         when (vehicleFilter) {
 
@@ -318,6 +328,28 @@ class ParkingViewModel(private val repository: IParkingRepository) :
         } catch (e: Exception) {
 
             null
+        }
+    }
+
+    class Factory(
+        private val application: Application
+    ) : ViewModelProvider.Factory {
+
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(
+            modelClass: Class<T>
+        ): T {
+
+            if (modelClass.isAssignableFrom(
+                    ParkingViewModel::class.java
+                )
+            ) {
+                return ParkingViewModel(application) as T
+            } else {
+                throw IllegalArgumentException(
+                    "Unknown ViewModel class"
+                )
+            }
         }
     }
 }

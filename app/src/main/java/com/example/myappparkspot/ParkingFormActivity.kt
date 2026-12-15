@@ -1,3 +1,4 @@
+
 package com.example.myappparkspot
 
 import android.os.Bundle
@@ -6,7 +7,8 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.example.myappparkspot.data.memory.ParkingRepositoryProvider
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import com.example.myappparkspot.domain.model.Parking
 import com.example.myappparkspot.domain.model.ParkingType
 import com.example.myappparkspot.domain.model.VehicleType
@@ -22,6 +24,8 @@ import android.text.Editable
 import android.text.TextWatcher
 import java.util.Locale
 import com.example.myappparkspot.Util.Util
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 class ParkingFormActivity : AppCompatActivity() {
 
@@ -69,9 +73,10 @@ class ParkingFormActivity : AppCompatActivity() {
 
         setContentView(R.layout.activity_parking_form)
 
-        parkingViewModel = ParkingViewModel(
-            ParkingRepositoryProvider.repository
-        )
+        parkingViewModel = ViewModelProvider(
+            this,
+            ParkingViewModel.Factory(application)
+        )[ParkingViewModel::class.java]
 
         initializeComponents()
         initializeEvents()
@@ -88,7 +93,8 @@ class ParkingFormActivity : AppCompatActivity() {
         txtAddress = findViewById(R.id.txtAddress)
         txtPrice = findViewById(R.id.txtPrice)
 
-        txtLocationReference = findViewById(R.id.txtLocationReference)
+        txtLocationReference =
+            findViewById(R.id.txtLocationReference)
 
         chkMonday = findViewById(R.id.chkMonday)
         chkTuesday = findViewById(R.id.chkTuesday)
@@ -104,7 +110,8 @@ class ParkingFormActivity : AppCompatActivity() {
         btnOpeningTime = findViewById(R.id.btnOpeningTime)
         btnClosingTime = findViewById(R.id.btnClosingTime)
 
-        txtScheduleSummary = findViewById(R.id.txtScheduleSummary)
+        txtScheduleSummary =
+            findViewById(R.id.txtScheduleSummary)
 
         btnSave = findViewById(R.id.btnSave)
     }
@@ -117,27 +124,42 @@ class ParkingFormActivity : AppCompatActivity() {
             finish()
         }
 
-        findViewById<LinearLayout>(R.id.btnCar).setOnClickListener {
+        findViewById<LinearLayout>(
+            R.id.btnCar
+        ).setOnClickListener {
+
             selectedVehicleType = VehicleType.CAR
             updateVehicleSelection()
         }
 
-        findViewById<LinearLayout>(R.id.btnMotorcycle).setOnClickListener {
+        findViewById<LinearLayout>(
+            R.id.btnMotorcycle
+        ).setOnClickListener {
+
             selectedVehicleType = VehicleType.MOTORCYCLE
             updateVehicleSelection()
         }
 
-        findViewById<LinearLayout>(R.id.btnBoth).setOnClickListener {
+        findViewById<LinearLayout>(
+            R.id.btnBoth
+        ).setOnClickListener {
+
             selectedVehicleType = VehicleType.BOTH
             updateVehicleSelection()
         }
 
-        findViewById<LinearLayout>(R.id.btnFree).setOnClickListener {
+        findViewById<LinearLayout>(
+            R.id.btnFree
+        ).setOnClickListener {
+
             selectedParkingType = ParkingType.FREE
             updateParkingTypeSelection()
         }
 
-        findViewById<LinearLayout>(R.id.btnPaid).setOnClickListener {
+        findViewById<LinearLayout>(
+            R.id.btnPaid
+        ).setOnClickListener {
+
             selectedParkingType = ParkingType.PAID
             updateParkingTypeSelection()
         }
@@ -146,28 +168,32 @@ class ParkingFormActivity : AppCompatActivity() {
             saveParking()
         }
 
-        txtAddress.addTextChangedListener(object : TextWatcher {
+        txtAddress.addTextChangedListener(
+            object : TextWatcher {
 
-            override fun beforeTextChanged(
-                s: CharSequence?,
-                start: Int,
-                count: Int,
-                after: Int
-            ) {
-            }
+                override fun beforeTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    count: Int,
+                    after: Int
+                ) {
+                }
 
-            override fun onTextChanged(
-                s: CharSequence?,
-                start: Int,
-                before: Int,
-                count: Int
-            ) {
-                updateLocationReference()
-            }
+                override fun onTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    before: Int,
+                    count: Int
+                ) {
+                    updateLocationReference()
+                }
 
-            override fun afterTextChanged(s: Editable?) {
+                override fun afterTextChanged(
+                    s: Editable?
+                ) {
+                }
             }
-        })
+        )
 
         initializeScheduleEvents()
     }
@@ -177,20 +203,31 @@ class ParkingFormActivity : AppCompatActivity() {
         val address = txtAddress.text.toString().trim()
 
         if (address.isEmpty()) {
-            txtLocationReference.text = getString(R.string.address_hint)
+
+            txtLocationReference.text =
+                getString(R.string.address_hint)
+
         } else {
+
             txtLocationReference.text = address
         }
     }
 
     private fun saveParking() {
 
+        if (!SessionManager.isAdmin()) {
+            return
+        }
+
         val name = txtParkingName.text.toString().trim()
         val address = txtAddress.text.toString().trim()
         val openingHours = buildSchedule()
         val priceText = txtPrice.text.toString().trim()
 
-        if (name.isEmpty() || address.isEmpty() || openingHours.isEmpty()) {
+        if (name.isEmpty() ||
+            address.isEmpty() ||
+            openingHours.isEmpty()
+        ) {
 
             Toast.makeText(
                 this,
@@ -203,14 +240,19 @@ class ParkingFormActivity : AppCompatActivity() {
 
         if (!chkOpen24Hours.isChecked) {
 
-            val openingTotal = openingHour * 60 + openingMinute
-            val closingTotal = closingHour * 60 + closingMinute
+            val openingTotal =
+                openingHour * 60 + openingMinute
+
+            val closingTotal =
+                closingHour * 60 + closingMinute
 
             if (openingTotal == closingTotal) {
 
                 Toast.makeText(
                     this,
-                    getString(R.string.equal_opening_closing_times),
+                    getString(
+                        R.string.equal_opening_closing_times
+                    ),
                     Toast.LENGTH_SHORT
                 ).show()
 
@@ -218,7 +260,9 @@ class ParkingFormActivity : AppCompatActivity() {
             }
         }
 
-        val price = if (selectedParkingType == ParkingType.FREE) {
+        val price = if (
+            selectedParkingType == ParkingType.FREE
+        ) {
 
             0.0
 
@@ -226,7 +270,10 @@ class ParkingFormActivity : AppCompatActivity() {
 
             val enteredPrice = priceText.toDoubleOrNull()
 
-            if (enteredPrice == null || enteredPrice <= 0) {
+            if (enteredPrice == null ||
+                !enteredPrice.isFinite() ||
+                enteredPrice <= 0
+            ) {
 
                 Toast.makeText(
                     this,
@@ -240,50 +287,69 @@ class ParkingFormActivity : AppCompatActivity() {
             enteredPrice
         }
 
-        val nextId = (parkingViewModel.getParkings().maxOfOrNull {
-            it.id
-        } ?: 0) + 1
+        val vehicleType = selectedVehicleType
+        val parkingType = selectedParkingType
 
-        val parking = Parking(
-            id = nextId,
-            name = name,
-            address = address,
-            pricePerHour = price,
-            vehicleType = selectedVehicleType,
-            parkingType = selectedParkingType,
-            openingHours = openingHours,
-            imageUri = null,
-            latitude = 0.0,
-            longitude = 0.0
-        )
+        btnSave.isEnabled = false
 
-        try {
+        lifecycleScope.launch {
 
-            parkingViewModel.createParking(parking)
+            try {
 
-            val totalParkings = parkingViewModel.getParkings().size
+                val nextId = (
+                        parkingViewModel.getParkings().maxOfOrNull {
+                            it.id
+                        } ?: 0
+                        ) + 1
 
-            Toast.makeText(
-                this,
-                getString(
-                    R.string.parking_saved_details,
-                    parking.id,
-                    totalParkings
-                ),
-                Toast.LENGTH_LONG
-            ).show()
+                val parking = Parking(
+                    id = nextId,
+                    name = name,
+                    address = address,
+                    pricePerHour = price,
+                    vehicleType = vehicleType,
+                    parkingType = parkingType,
+                    openingHours = openingHours,
+                    imageUri = null,
+                    latitude = 0.0,
+                    longitude = 0.0
+                )
 
-            clearFields()
+                parkingViewModel.createParking(parking)
 
-            finish()
+                val totalParkings =
+                    parkingViewModel.getParkings().size
 
-        } catch (e: Exception) {
+                Toast.makeText(
+                    this@ParkingFormActivity,
+                    getString(
+                        R.string.parking_saved_details,
+                        parking.id,
+                        totalParkings
+                    ),
+                    Toast.LENGTH_LONG
+                ).show()
 
-            Toast.makeText(
-                this,
-                getString(R.string.error_saving_parking),
-                Toast.LENGTH_SHORT
-            ).show()
+                clearFields()
+
+                finish()
+
+            } catch (e: CancellationException) {
+
+                throw e
+
+            } catch (e: Exception) {
+
+                Toast.makeText(
+                    this@ParkingFormActivity,
+                    getString(R.string.error_saving_parking),
+                    Toast.LENGTH_SHORT
+                ).show()
+
+            } finally {
+
+                btnSave.isEnabled = true
+            }
         }
     }
 
@@ -322,9 +388,14 @@ class ParkingFormActivity : AppCompatActivity() {
 
     private fun updateVehicleSelection() {
 
-        val btnCar = findViewById<LinearLayout>(R.id.btnCar)
-        val btnMotorcycle = findViewById<LinearLayout>(R.id.btnMotorcycle)
-        val btnBoth = findViewById<LinearLayout>(R.id.btnBoth)
+        val btnCar =
+            findViewById<LinearLayout>(R.id.btnCar)
+
+        val btnMotorcycle =
+            findViewById<LinearLayout>(R.id.btnMotorcycle)
+
+        val btnBoth =
+            findViewById<LinearLayout>(R.id.btnBoth)
 
         updateOption(
             btnCar,
@@ -353,30 +424,54 @@ class ParkingFormActivity : AppCompatActivity() {
 
         if (selected) {
 
-            button.setBackgroundResource(R.drawable.bg_vehicle_selected)
-            label.setTextColor(getColor(R.color.primary_blue))
+            button.setBackgroundResource(
+                R.drawable.bg_vehicle_selected
+            )
+
+            label.setTextColor(
+                getColor(R.color.primary_blue)
+            )
+
             label.setTypeface(null, Typeface.BOLD)
 
         } else {
 
-            button.setBackgroundResource(R.drawable.bg_vehicle_normal)
-            label.setTextColor(getColor(R.color.secondary_text))
+            button.setBackgroundResource(
+                R.drawable.bg_vehicle_normal
+            )
+
+            label.setTextColor(
+                getColor(R.color.secondary_text)
+            )
+
             label.setTypeface(null, Typeface.NORMAL)
         }
     }
 
     private fun updateParkingTypeSelection() {
 
-        val btnFree = findViewById<LinearLayout>(R.id.btnFree)
-        val btnPaid = findViewById<LinearLayout>(R.id.btnPaid)
+        val btnFree =
+            findViewById<LinearLayout>(R.id.btnFree)
 
-        val lblFree = findViewById<TextView>(R.id.lblFree)
-        val lblPaid = findViewById<TextView>(R.id.lblPaid)
+        val btnPaid =
+            findViewById<LinearLayout>(R.id.btnPaid)
+
+        val lblFree =
+            findViewById<TextView>(R.id.lblFree)
+
+        val lblPaid =
+            findViewById<TextView>(R.id.lblPaid)
 
         if (selectedParkingType == ParkingType.FREE) {
 
-            btnFree.setBackgroundResource(R.drawable.bg_free_option)
-            lblFree.setTextColor(Color.parseColor("#16A13A"))
+            btnFree.setBackgroundResource(
+                R.drawable.bg_free_option
+            )
+
+            lblFree.setTextColor(
+                Color.parseColor("#16A13A")
+            )
+
             lblFree.setTypeface(null, Typeface.BOLD)
 
             updateOption(btnPaid, lblPaid, false)
@@ -392,6 +487,7 @@ class ParkingFormActivity : AppCompatActivity() {
             txtPrice.isEnabled = true
 
             if (txtPrice.text.toString() == "0") {
+
                 txtPrice.text.clear()
             }
         }
@@ -412,7 +508,8 @@ class ParkingFormActivity : AppCompatActivity() {
 
     private fun initializeScheduleEvents() {
 
-        chkEveryDay.setOnCheckedChangeListener { _, isChecked ->
+        chkEveryDay.setOnCheckedChangeListener {
+                _, isChecked ->
 
             if (!updatingDays) {
 
@@ -437,7 +534,9 @@ class ParkingFormActivity : AppCompatActivity() {
                     updatingDays = true
 
                     chkEveryDay.isChecked =
-                        getDayCheckBoxes().all { it.isChecked }
+                        getDayCheckBoxes().all {
+                            it.isChecked
+                        }
 
                     updatingDays = false
 
@@ -446,7 +545,8 @@ class ParkingFormActivity : AppCompatActivity() {
             }
         }
 
-        chkOpen24Hours.setOnCheckedChangeListener { _, isChecked ->
+        chkOpen24Hours.setOnCheckedChangeListener {
+                _, isChecked ->
 
             btnOpeningTime.isEnabled = !isChecked
             btnClosingTime.isEnabled = !isChecked
@@ -465,8 +565,17 @@ class ParkingFormActivity : AppCompatActivity() {
 
     private fun selectTime(isOpening: Boolean) {
 
-        val hour = if (isOpening) openingHour else closingHour
-        val minute = if (isOpening) openingMinute else closingMinute
+        val hour = if (isOpening) {
+            openingHour
+        } else {
+            closingHour
+        }
+
+        val minute = if (isOpening) {
+            openingMinute
+        } else {
+            closingMinute
+        }
 
         val timePicker = TimePickerDialog(
             this,
@@ -493,7 +602,10 @@ class ParkingFormActivity : AppCompatActivity() {
         timePicker.show()
     }
 
-    private fun formatTime(hour: Int, minute: Int): String {
+    private fun formatTime(
+        hour: Int,
+        minute: Int
+    ): String {
 
         val period = if (hour < 12) "AM" else "PM"
 
@@ -521,9 +633,11 @@ class ParkingFormActivity : AppCompatActivity() {
 
         val selectedDays = mutableListOf<String>()
 
-        getDayCheckBoxes().forEachIndexed { index, checkBox ->
+        getDayCheckBoxes().forEachIndexed {
+                index, checkBox ->
 
             if (checkBox.isChecked) {
+
                 selectedDays.add(dayNames[index])
             }
         }
@@ -533,8 +647,11 @@ class ParkingFormActivity : AppCompatActivity() {
         }
 
         val days = if (selectedDays.size == 7) {
+
             "Every day"
+
         } else {
+
             selectedDays.joinToString(", ")
         }
 
@@ -551,7 +668,6 @@ class ParkingFormActivity : AppCompatActivity() {
         return "$days | $hours"
     }
 
-
     private fun updateScheduleSummary() {
 
         btnOpeningTime.text =
@@ -563,8 +679,11 @@ class ParkingFormActivity : AppCompatActivity() {
         val schedule = buildSchedule()
 
         txtScheduleSummary.text = if (schedule.isEmpty()) {
+
             getString(R.string.select_opening_days)
+
         } else {
+
             Util.translateSchedule(this, schedule)
         }
     }
