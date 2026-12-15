@@ -118,3 +118,8 @@ Se cuenta con una pantalla que muestra una referencia visual de un mapa y una li
 
 Por el momento se utilizan imágenes predeterminadas y un mapa de referencia.
 
+## Video demostrativo
+
+En el siguiente video se muestran las funcionalidades de ParkSpot.
+
+[Ver video demostrativo de ParkSpot](https://www.loom.com/share/b18ae57a52f74ce5bf8facc0c8109ed1)
