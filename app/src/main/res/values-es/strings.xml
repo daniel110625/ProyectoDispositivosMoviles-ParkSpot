@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- General -->
     <string name="app_name">ParkSpot</string>
     <string name="parking_image">Imagen del parqueo</string>
     <string name="back">Atrás</string>
@@ -7,18 +9,32 @@
     <string name="update">Actualizar</string>
     <string name="edit">Editar</string>
     <string name="delete">Eliminar</string>
+    <string name="yes">Sí</string>
+    <string name="no">No</string>
+    <string name="cancel">Cancelar</string>
+    <string name="confirmation">Confirmación</string>
+    <string name="search">Buscar</string>
+
+    <!-- Parking types -->
     <string name="free">Gratis</string>
     <string name="paid">De pago</string>
     <string name="car">Carro</string>
     <string name="motorcycle">Moto</string>
     <string name="both">Ambos</string>
     <string name="car_and_motorcycle">Carro y moto</string>
+
+    <!-- Main screen -->
     <string name="parking">Parqueos</string>
     <string name="map">Mapa</string>
     <string name="view_details">Ver detalles</string>
     <string name="search_parking">Buscar parqueo...</string>
     <string name="all">Todos</string>
     <string name="filters">Filtros</string>
+    <string name="menu_icon">☰</string>
+    <string name="no_parkings_available">No hay parqueos disponibles</string>
+    <string name="parking_hourly_price">₡%1$.2f / hora</string>
+
+    <!-- Sample parking information -->
     <string name="parking_central">Parqueo Central</string>
     <string name="parking_miramar">Parqueo Miramar</string>
     <string name="parking_utn">Parqueo UTN</string>
@@ -27,10 +43,18 @@
     <string name="miramar_puntarenas">Miramar, Puntarenas</string>
     <string name="el_roble_puntarenas">El Roble, Puntarenas</string>
     <string name="beach_puntarenas">Playa, Puntarenas</string>
+    <string name="location_central">Centro, Puntarenas</string>
     <string name="price_800">₡800 / hora</string>
     <string name="price_1000">₡1000 / hora</string>
     <string name="price_600">₡600 / hora</string>
+
+    <!-- Registration and editing -->
     <string name="register_parking">Registrar parqueo</string>
+    <string name="edit_parking">Editar parqueo</string>
+    <string name="delete_parking">Eliminar parqueo</string>
+    <string name="parking_id">ID del parqueo</string>
+    <string name="parking_id_hint">Ingrese el ID</string>
+    <string name="parking_id_value">ID: %1$d</string>
     <string name="parking_name">Nombre del parqueo</string>
     <string name="parking_name_hint">Ej. Parqueo Central</string>
     <string name="address">Dirección</string>
@@ -39,23 +63,53 @@
     <string name="parking_type">Tipo de parqueo</string>
     <string name="price_per_hour">Precio por hora (₡)</string>
     <string name="price_hint">Ej. 800</string>
+    <string name="per_hour">/ hora</string>
+
+    <!-- Schedule -->
     <string name="schedule">Horario</string>
     <string name="schedule_hint">Ej. 6:00 a.m. - 10:00 p.m.</string>
+    <string name="opening_hours">6:00 a.m. - 10:00 p.m.</string>
+    <string name="schedule_value">6:00 AM - 10:00 PM</string>
+    <string name="opening_days">Días de apertura</string>
+    <string name="monday_short">Lun</string>
+    <string name="tuesday_short">Mar</string>
+    <string name="wednesday_short">Mié</string>
+    <string name="thursday_short">Jue</string>
+    <string name="friday_short">Vie</string>
+    <string name="saturday_short">Sáb</string>
+    <string name="sunday_short">Dom</string>
+    <string name="every_day">Todos los días</string>
+    <string name="open_24_hours">Abierto 24 horas</string>
+    <string name="opens_at">Abre a las</string>
+    <string name="closes_at">Cierra a las</string>
+    <string name="select_opening_days">Seleccione los días de apertura</string>
+    <string name="invalid_saved_time">Hora guardada no válida</string>
+    <string name="select_schedule_again">Seleccione nuevamente el horario de apertura</string>
+
+    <!-- Photo -->
     <string name="parking_photo">Foto del parqueo</string>
     <string name="take_photo">Tomar foto</string>
     <string name="gallery">Galería</string>
-    <string name="map_location">Ubicación en el mapa</string>
+    <string name="change_photo">Cambiar foto</string>
+
+    <!-- Location -->
+    <string name="map_location">Ubicación</string>
     <string name="select_location">Seleccionar ubicación</string>
+    <string name="location">Ubicación</string>
+    <string name="location_reference_only">Solo referencia de ubicación</string>
+    <string name="near_my_location">Cerca de mi ubicación</string>
+    <string name="nearby_parking">Parqueos cercanos</string>
+    <string name="view_google_maps">Ver en Google Maps</string>
+
+    <!-- Parking details -->
     <string name="description">Descripción</string>
     <string name="parking_description">Parqueo amplio y seguro, ubicado en el centro de Puntarenas. Cuenta con vigilancia y fácil acceso.</string>
-    <string name="view_google_maps">Ver en Google Maps</string>
     <string name="rating_central">4.5 (12)</string>
     <string name="rating_miramar">4.0 (8)</string>
     <string name="rating_utn">4.8 (20)</string>
-    <string name="opening_hours">6:00 a.m. - 10:00 p.m.</string>
-    <string name="open_24_hours">24 horas</string>
-    <string name="edit_parking">Editar parqueo</string>
-    <string name="change_photo">Cambiar foto</string>
+    <string name="rating_beach">4.2 (6)</string>
+
+    <!-- Filters -->
     <string name="customize_search">Personaliza tu búsqueda de parqueos</string>
     <string name="price_range">Rango de precio por hora (₡)</string>
     <string name="minimum_price">Precio mínimo</string>
@@ -66,15 +120,73 @@
     <string name="to">Hasta</string>
     <string name="from_time_hint">Ej. 6:00 a.m.</string>
     <string name="to_time_hint">Ej. 10:00 p.m.</string>
-    <string name="location">Ubicación</string>
-    <string name="near_my_location">Cerca de mi ubicación</string>
     <string name="minimum_rating">Calificación mínima</string>
     <string name="clear_filters">Limpiar filtros</string>
     <string name="apply_filters">Aplicar filtros</string>
-    <string name="nearby_parking">Parqueos cercanos</string>
-    <string name="rating_beach">4.2 (6)</string>
-    <string name="menu_icon">☰</string>
-    <string name="location_central">Centro, Puntarenas</string>
-    <string name="schedule_value">6:00 AM - 10:00 PM</string>
+
+    <!-- Login -->
+    <string name="login_subtitle">Encuentra tu espacio de parqueo</string>
+    <string name="login_welcome">Bienvenido de nuevo</string>
+    <string name="login_description">Inicia sesión en tu cuenta</string>
+    <string name="login_username">Usuario</string>
+    <string name="login_username_hint">Ingresa tu usuario</string>
+    <string name="login_password">Contraseña</string>
+    <string name="login_password_hint">Ingresa tu contraseña</string>
+    <string name="login_sign_in">Iniciar sesión</string>
+    <string name="logout">Cerrar sesión</string>
+    <string name="logout_question">¿Desea cerrar sesión?</string>
+    <string name="welcome_user">Bienvenido, %1$s</string>
+    <string name="required_credentials">Ingrese su usuario y contraseña</string>
+    <string name="invalid_credentials">Usuario o contraseña incorrectos</string>
+    <string name="login_error">Error al iniciar sesión</string>
+    <string name="administrator">Administrador</string>
+    <string name="customer">Cliente</string>
+    <string name="access_denied">Acceso denegado</string>
+
+    <!-- Validation messages -->
+    <string name="required_fields">Complete todos los campos obligatorios</string>
+    <string name="invalid_price">Ingrese un precio válido</string>
+    <string name="equal_opening_closing_times">Las horas de apertura y cierre no pueden ser iguales</string>
+    <string name="invalid_parking_id">Ingrese un ID de parqueo válido</string>
+    <string name="parking_not_found">Parqueo no encontrado</string>
+    <string name="search_parking_first">Primero debe buscar un parqueo</string>
+    <string name="parking_already_exists">El parqueo ya existe</string>
+
+    <!-- Confirmation dialogs -->
+    <string name="update_parking_question">¿Desea actualizar este parqueo?</string>
+    <string name="delete_parking_question">¿Desea eliminar este parqueo?</string>
+
+    <!-- Success messages -->
+    <string name="parking_found_successfully">Parqueo encontrado correctamente</string>
+    <string name="parking_saved_successfully">Parqueo guardado correctamente</string>
+    <string name="parking_saved_details">Parqueo guardado correctamente. ID: %1$d. Total: %2$d</string>
+    <string name="parking_updated_successfully">Parqueo actualizado correctamente</string>
+    <string name="parking_deleted_successfully">Parqueo eliminado correctamente</string>
+
+    <!-- Error messages -->
+    <string name="error_saving_parking">Error al guardar el parqueo</string>
+    <string name="error_updating_parking">Error al actualizar el parqueo</string>
+    <string name="error_deleting_parking">Error al eliminar el parqueo</string>
+    <string name="error_loading_parking">Error al cargar el parqueo</string>
+
+
+    <string name="map_reference">Mapa de referencia</string>
+    <string name="map_reference_description">Mapa ilustrativo sin geolocalización real</string>
+    <string name="registered_parkings">Parqueos registrados</string>
+    <string name="parking_count">Total: %1$d</string>
+
+    <!-- Advanced filters -->
+    <string name="advanced_filters">Filtros avanzados</string>
+    <string name="no_limit">Sin límite</string>
+    <string name="availability">Disponibilidad</string>
+    <string name="opening_day">Día de apertura</string>
+    <string name="open_at">Abierto a las</string>
+    <string name="any_time">Cualquier hora</string>
+    <string name="any_day">Cualquier día</string>
+    <string name="invalid_price_range">Ingresa un rango de precios válido</string>
+
+    <string name="active_filters">Filtros activos</string>
+
+
 
 </resources>

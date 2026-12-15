@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="340dp"
+    android:height="300dp"
+    android:viewportWidth="340"
+    android:viewportHeight="300">
+
+    <!-- Map background -->
+
+    <path
+        android:fillColor="#E7ECDF"
+        android:pathData="M0,0 H340 V300 H0 Z" />
+
+    <!-- Green areas -->
+
+    <path
+        android:fillColor="#CADDBF"
+        android:pathData="M10,10 H90 V75 H10 Z
+                          M125,10 H205 V75 H125 Z
+                          M245,10 H330 V75 H245 Z
+                          M10,115 H90 V185 H10 Z
+                          M125,115 H205 V185 H125 Z
+                          M245,115 H330 V185 H245 Z
+                          M10,225 H90 V290 H10 Z
+                          M125,225 H205 V290 H125 Z
+                          M245,225 H330 V290 H245 Z" />
+
+    <!-- Buildings -->
+
+    <path
+        android:fillColor="#D5D8D2"
+        android:pathData="M20,20 H75 V45 H20 Z
+                          M140,20 H190 V50 H140 Z
+                          M255,20 H310 V45 H255 Z
+                          M20,130 H75 V160 H20 Z
+                          M140,130 H190 V160 H140 Z
+                          M255,130 H310 V160 H255 Z
+                          M20,240 H75 V270 H20 Z
+                          M140,240 H190 V270 H140 Z
+                          M255,240 H310 V270 H255 Z" />
+
+    <!-- Road borders -->
+
+    <path
+        android:strokeColor="#C5C9C4"
+        android:strokeWidth="25"
+        android:pathData="M0,95 H340
+                          M0,205 H340
+                          M108,0 V300
+                          M225,0 V300" />
+
+    <!-- Roads -->
+
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="20"
+        android:pathData="M0,95 H340
+                          M0,205 H340
+                          M108,0 V300
+                          M225,0 V300" />
+
+    <!-- Parking marker 1 -->
+
+    <path
+        android:fillColor="#1768CE"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2"
+        android:pathData="M60,75 L47,55
+                          A16,16 0,1 1,73 55 Z" />
+
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:pathData="M55,42 V58
+                          M55,42 H61
+                          Q68,42 68,47
+                          Q68,52 61,52
+                          H55" />
+
+    <!-- Parking marker 2 -->
+
+    <path
+        android:fillColor="#16A13A"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2"
+        android:pathData="M170,175 L157,155
+                          A16,16 0,1 1,183 155 Z" />
+
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:pathData="M165,142 V158
+                          M165,142 H171
+                          Q178,142 178,147
+                          Q178,152 171,152
+                          H165" />
+
+    <!-- Parking marker 3 -->
+
+    <path
+        android:fillColor="#1768CE"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2"
+        android:pathData="M285,75 L272,55
+                          A16,16 0,1 1,298 55 Z" />
+
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:pathData="M280,42 V58
+                          M280,42 H286
+                          Q293,42 293,47
+                          Q293,52 286,52
+                          H280" />
+
+    <!-- Parking marker 4 -->
+
+    <path
+        android:fillColor="#1768CE"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2"
+        android:pathData="M285,275 L272,255
+                          A16,16 0,1 1,298 255 Z" />
+
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:pathData="M280,242 V258
+                          M280,242 H286
+                          Q293,242 293,247
+                          Q293,252 286,252
+                          H280" />
+
+    <!-- Illustrative user location -->
+
+    <path
+        android:fillColor="#334285F4"
+        android:pathData="M108,188
+                          A17,17 0,1 1,108 222
+                          A17,17 0,1 1,108 188 Z" />
+
+    <path
+        android:fillColor="#4285F4"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:pathData="M108,197
+                          A8,8 0,1 1,108 213
+                          A8,8 0,1 1,108 197 Z" />
+
+</vector>
