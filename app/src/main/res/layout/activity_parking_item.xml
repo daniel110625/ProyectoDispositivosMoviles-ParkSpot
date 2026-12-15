@@ -13,8 +13,9 @@
         android:layout_width="120dp"
         android:layout_height="match_parent"
         android:contentDescription="@string/parking_image"
-        android:scaleType="centerCrop"
-        android:src="@mipmap/ic_launcher" />
+        android:background="#E4F1FF"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_parking_placeholder" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -47,7 +48,6 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:drawableStart="@drawable/sharp_drive_eta_24"
             android:drawablePadding="5dp"
             android:textColor="@color/secondary_text"
             android:textSize="15sp" />

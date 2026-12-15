@@ -5,13 +5,16 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import android.graphics.Color
 import androidx.recyclerview.widget.RecyclerView
 import com.example.myappparkspot.domain.model.Parking
 import com.example.myappparkspot.domain.model.ParkingType
 import com.example.myappparkspot.domain.model.VehicleType
 
-class ParkingListAdapter(private var parkings: List<Parking>) :
-    RecyclerView.Adapter<CustomViewHolder>() {
+class ParkingListAdapter(
+    private var parkings: List<Parking>,
+    private val itemClickListener: (Parking) -> Unit
+) : RecyclerView.Adapter<CustomViewHolder>() {
 
     override fun onCreateViewHolder(
         parent: ViewGroup,
@@ -32,8 +35,14 @@ class ParkingListAdapter(private var parkings: List<Parking>) :
         holder: CustomViewHolder,
         position: Int
     ) {
-        val item = parkings[position]
-        holder.bind(item)
+
+        val parking = parkings[position]
+
+        holder.bind(parking)
+
+        holder.itemView.setOnClickListener {
+            itemClickListener(parking)
+        }
     }
 
     override fun getItemCount(): Int {
@@ -57,17 +66,63 @@ class CustomViewHolder(view: View) :
         tvName.text = parking.name
         tvAddress.text = parking.address
 
-        tvVehicleType.text = when (parking.vehicleType) {
-            VehicleType.CAR -> context.getString(R.string.car)
-            VehicleType.MOTORCYCLE -> context.getString(R.string.motorcycle)
-            VehicleType.BOTH -> context.getString(R.string.car_and_motorcycle)
+        // Vehicle text and icons
+
+        when (parking.vehicleType) {
+
+            VehicleType.CAR -> {
+
+                tvVehicleType.text =
+                    context.getString(R.string.car)
+
+                tvVehicleType.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    R.drawable.ic_car_gray,
+                    0,
+                    0,
+                    0
+                )
+            }
+
+            VehicleType.MOTORCYCLE -> {
+
+                tvVehicleType.text =
+                    context.getString(R.string.motorcycle)
+
+                tvVehicleType.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    R.drawable.ic_motorcycle,
+                    0,
+                    0,
+                    0
+                )
+            }
+
+            VehicleType.BOTH -> {
+
+                tvVehicleType.text =
+                    context.getString(R.string.car_and_motorcycle)
+
+                tvVehicleType.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    R.drawable.ic_car_gray,
+                    0,
+                    R.drawable.ic_motorcycle,
+                    0
+                )
+            }
         }
+
+        // Parking price
 
         if (parking.parkingType == ParkingType.FREE) {
 
             tvPrice.text = context.getString(R.string.free)
-            tvPrice.setBackgroundResource(R.drawable.bg_free_chip)
-            tvPrice.setTextColor(android.graphics.Color.parseColor("#16A13A"))
+
+            tvPrice.setBackgroundResource(
+                R.drawable.bg_free_chip
+            )
+
+            tvPrice.setTextColor(
+                Color.parseColor("#16A13A")
+            )
 
         } else {
 
@@ -75,12 +130,16 @@ class CustomViewHolder(view: View) :
                 R.string.parking_hourly_price,
                 parking.pricePerHour
             )
-            tvPrice.setBackgroundResource(R.drawable.bg_price_chip)
+
+            tvPrice.setBackgroundResource(
+                R.drawable.bg_price_chip
+            )
+
             tvPrice.setTextColor(
                 context.getColor(R.color.primary_blue)
             )
         }
 
-        imgParking.setImageResource(R.mipmap.ic_launcher)
+        imgParking.setImageResource(R.drawable.ic_parking_placeholder)
     }
 }

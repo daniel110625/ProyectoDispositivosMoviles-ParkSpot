@@ -5,7 +5,6 @@
     android:orientation="vertical"
     android:background="#F8F9FC">
 
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="100dp"
@@ -42,7 +41,6 @@
 
     </LinearLayout>
 
-    <!-- Scrollable content -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -56,6 +54,7 @@
             android:padding="16dp">
 
             <!-- Screen title -->
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -85,6 +84,7 @@
             </LinearLayout>
 
             <!-- Parking name -->
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -95,11 +95,11 @@
 
             <EditText
                 android:id="@+id/txtParkingName"
-                android:drawableStart="@drawable/ic_car_gray"
-                android:drawablePadding="10dp"
                 android:layout_width="match_parent"
                 android:layout_height="58dp"
                 android:layout_marginTop="8dp"
+                android:drawableStart="@drawable/ic_car_gray"
+                android:drawablePadding="10dp"
                 android:hint="@string/parking_name_hint"
                 android:inputType="text"
                 android:paddingStart="16dp"
@@ -108,6 +108,7 @@
                 android:background="@color/filter_background" />
 
             <!-- Address -->
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -119,11 +120,11 @@
 
             <EditText
                 android:id="@+id/txtAddress"
-                android:drawableStart="@drawable/ic_location_gray"
-                android:drawablePadding="13dp"
                 android:layout_width="match_parent"
                 android:layout_height="58dp"
                 android:layout_marginTop="8dp"
+                android:drawableStart="@drawable/ic_location_gray"
+                android:drawablePadding="13dp"
                 android:hint="@string/address_hint"
                 android:inputType="textPostalAddress"
                 android:paddingStart="16dp"
@@ -132,6 +133,7 @@
                 android:background="@color/filter_background" />
 
             <!-- Vehicle type -->
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -147,7 +149,6 @@
                 android:layout_marginTop="8dp"
                 android:orientation="horizontal">
 
-                <!-- CAR -->
                 <LinearLayout
                     android:id="@+id/btnCar"
                     android:layout_width="0dp"
@@ -176,7 +177,6 @@
 
                 </LinearLayout>
 
-                <!-- MOTORCYCLE -->
                 <LinearLayout
                     android:id="@+id/btnMotorcycle"
                     android:layout_width="0dp"
@@ -205,7 +205,6 @@
 
                 </LinearLayout>
 
-                <!-- BOTH -->
                 <LinearLayout
                     android:id="@+id/btnBoth"
                     android:layout_width="0dp"
@@ -251,6 +250,7 @@
             </LinearLayout>
 
             <!-- Parking type -->
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -266,7 +266,6 @@
                 android:layout_marginTop="8dp"
                 android:orientation="horizontal">
 
-                <!-- FREE -->
                 <LinearLayout
                     android:id="@+id/btnFree"
                     android:layout_width="0dp"
@@ -285,9 +284,9 @@
                         android:src="@drawable/ic_free" />
 
                     <TextView
+                        android:id="@+id/lblFree"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:id="@+id/lblFree"
                         android:text="@string/free"
                         android:textColor="#16A13A"
                         android:textSize="14sp"
@@ -295,7 +294,6 @@
 
                 </LinearLayout>
 
-                <!-- PAID -->
                 <LinearLayout
                     android:id="@+id/btnPaid"
                     android:layout_width="0dp"
@@ -326,6 +324,7 @@
             </LinearLayout>
 
             <!-- Price -->
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -334,7 +333,6 @@
                 android:textColor="#081A3A"
                 android:textSize="17sp"
                 android:textStyle="bold" />
-
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -375,8 +373,8 @@
 
             </LinearLayout>
 
-
             <!-- Opening hours -->
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -385,7 +383,6 @@
                 android:textColor="#081A3A"
                 android:textSize="17sp"
                 android:textStyle="bold" />
-
 
             <TextView
                 android:layout_width="match_parent"
@@ -541,8 +538,8 @@
                 android:textColor="#081A3A"
                 android:textSize="14sp" />
 
-
             <!-- Parking photo -->
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -552,41 +549,51 @@
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
+            <ImageView
+                android:id="@+id/imgParking"
+                android:layout_width="match_parent"
+                android:layout_height="150dp"
+                android:layout_marginTop="8dp"
+                android:background="#E4F1FF"
+                android:src="@drawable/ic_parking_placeholder"
+                android:scaleType="fitCenter"
+                android:padding="20dp"
+                android:contentDescription="@string/parking_image" />
+
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="75dp"
+                android:layout_height="90dp"
                 android:layout_marginTop="8dp"
                 android:orientation="horizontal">
 
-                <!-- TAKE PHOTO -->
                 <LinearLayout
                     android:id="@+id/btnTakePhoto"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:layout_marginEnd="5dp"
-                    android:background="@drawable/bg_vehicle_selected"
+                    android:background="@drawable/bg_vehicle_normal"
                     android:gravity="center"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:enabled="false"
+                    android:alpha="0.6">
 
                     <ImageView
-                        android:layout_width="27dp"
-                        android:layout_height="27dp"
-                        android:contentDescription="@string/take_photo"
-                        android:src="@drawable/ic_camera" />
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:src="@drawable/ic_camera"
+                        android:contentDescription="@string/take_photo" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="3dp"
+                        android:layout_marginTop="6dp"
                         android:text="@string/take_photo"
-                        android:textColor="@color/primary_blue"
-                        android:textSize="14sp"
+                        android:textColor="@color/secondary_text"
                         android:textStyle="bold" />
 
                 </LinearLayout>
 
-                <!-- GALLERY -->
                 <LinearLayout
                     android:id="@+id/btnGallery"
                     android:layout_width="0dp"
@@ -595,27 +602,30 @@
                     android:layout_marginStart="5dp"
                     android:background="@drawable/bg_vehicle_normal"
                     android:gravity="center"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:enabled="false"
+                    android:alpha="0.6">
 
                     <ImageView
-                        android:layout_width="27dp"
-                        android:layout_height="27dp"
-                        android:contentDescription="@string/gallery"
-                        android:src="@drawable/ic_gallery" />
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:src="@drawable/ic_gallery"
+                        android:contentDescription="@string/gallery" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="3dp"
+                        android:layout_marginTop="6dp"
                         android:text="@string/gallery"
                         android:textColor="@color/secondary_text"
-                        android:textSize="14sp" />
+                        android:textStyle="bold" />
 
                 </LinearLayout>
 
             </LinearLayout>
 
-            <!-- Map location -->
+            <!-- Location reference -->
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -628,45 +638,52 @@
             <LinearLayout
                 android:id="@+id/btnSelectLocation"
                 android:layout_width="match_parent"
-                android:layout_height="55dp"
+                android:layout_height="wrap_content"
+                android:minHeight="150dp"
                 android:layout_marginTop="8dp"
-                android:background="@drawable/bg_vehicle_normal"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp">
+                android:background="@drawable/bg_vehicle_selected"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:clickable="false"
+                android:focusable="false">
 
                 <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:layout_marginEnd="10dp"
-                    android:contentDescription="@string/select_location"
-                    android:src="@drawable/ic_location_gray" />
+                    android:layout_width="45dp"
+                    android:layout_height="45dp"
+                    android:src="@drawable/ic_location_gray"
+                    android:contentDescription="@string/location" />
 
                 <TextView
-                    android:layout_width="0dp"
+                    android:id="@+id/txtLocationReference"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/select_location"
-                    android:textColor="@color/secondary_text"
-                    android:textSize="14sp" />
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:text="@string/address_hint"
+                    android:textColor="#081A3A"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="›"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:text="@string/location_reference_only"
                     android:textColor="@color/secondary_text"
-                    android:textSize="28sp" />
+                    android:textSize="13sp" />
 
             </LinearLayout>
 
-            <!-- Save -->
+            <!-- Save button -->
+
             <LinearLayout
                 android:id="@+id/btnSave"
                 android:layout_width="match_parent"
                 android:layout_height="58dp"
-                android:layout_marginTop="18dp"
-                android:layout_marginBottom="16dp"
+                android:layout_marginTop="22dp"
+                android:layout_marginBottom="20dp"
                 android:background="@drawable/bg_save_button"
                 android:gravity="center"
                 android:orientation="horizontal">
@@ -675,15 +692,15 @@
                     android:layout_width="25dp"
                     android:layout_height="25dp"
                     android:layout_marginEnd="9dp"
-                    android:contentDescription="@string/save"
-                    android:src="@drawable/ic_save" />
+                    android:src="@drawable/ic_save"
+                    android:contentDescription="@string/save" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/save"
                     android:textColor="@color/white"
-                    android:textSize="15sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
             </LinearLayout>

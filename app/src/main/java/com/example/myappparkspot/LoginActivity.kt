@@ -1,4 +1,3 @@
-
 package com.example.myappparkspot
 
 import android.os.Bundle
@@ -10,6 +9,7 @@ import com.example.myappparkspot.Util.Util
 import com.example.myappparkspot.Util.SessionManager
 import com.example.myappparkspot.data.memory.UserMemoryManager
 import com.example.myappparkspot.viewmodel.UserViewModel
+import com.example.myappparkspot.domain.model.UserRole
 
 class LoginActivity : AppCompatActivity() {
 
@@ -21,6 +21,7 @@ class LoginActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         setContentView(R.layout.activity_login)
 
         userViewModel = UserViewModel(UserMemoryManager())
@@ -30,12 +31,14 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun initializeComponents() {
+
         txtUsername = findViewById(R.id.txtUsername)
         txtPassword = findViewById(R.id.txtPassword)
         btnLogin = findViewById(R.id.btnLogin)
     }
 
     private fun initializeEvents() {
+
         btnLogin.setOnClickListener {
             login()
         }
@@ -46,15 +49,33 @@ class LoginActivity : AppCompatActivity() {
         val username = txtUsername.text.toString().trim()
         val password = txtPassword.text.toString()
 
+        if (username.isEmpty() || password.isBlank()) {
+
+            Toast.makeText(
+                this,
+                getString(R.string.required_credentials),
+                Toast.LENGTH_SHORT
+            ).show()
+
+            return
+        }
+
         try {
 
             val user = userViewModel.login(username, password)
 
             SessionManager.login(user)
 
+            val userName = when (user.role) {
+
+                UserRole.ADMIN -> getString(R.string.administrator)
+
+                UserRole.CUSTOMER -> getString(R.string.customer)
+            }
+
             Toast.makeText(
                 this,
-                "Welcome, ${user.name}",
+                getString(R.string.welcome_user, userName),
                 Toast.LENGTH_SHORT
             ).show()
 
@@ -62,11 +83,19 @@ class LoginActivity : AppCompatActivity() {
 
             finish()
 
+        } catch (e: IllegalArgumentException) {
+
+            Toast.makeText(
+                this,
+                getString(R.string.invalid_credentials),
+                Toast.LENGTH_LONG
+            ).show()
+
         } catch (e: Exception) {
 
             Toast.makeText(
                 this,
-                e.message ?: "Error signing in",
+                getString(R.string.login_error),
                 Toast.LENGTH_LONG
             ).show()
         }
