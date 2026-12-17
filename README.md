@@ -1,98 +1,125 @@
-# Idea de proyecto: ParkSpot
-# Estudiante: Daniel López Barrientos
+
+# Proyecto ParkSpot
+
+**Estudiante:** Daniel López Barrientos
 
 ## Descripción del proyecto
-ParkSpot es una aplicación móvil para la gestión y localización de parqueos.
 
-La aplicación permitirá registrar, consultar, modificar y eliminar parqueos.
-Los usuarios podrán visualizar los parqueos registrados mediante una
-lista con filtros personalizados y consultar su ubicación mediante un mapa.
+ParkSpot es una aplicación móvil que permite registrar, consultar, modificar y eliminar parqueos.
 
-La aplicación también permitirá agregar fotografías de los parqueos utilizando
-la cámara o la galería del dispositivo.
+La idea del proyecto es facilitar la búsqueda de parqueos según su ubicación, precio, horario y tipo de vehículo.
 
 ## Objetivo
-Desarrollar una aplicación móvil sencilla que permita administrar
-información de parqueos y facilitar la consulta de su ubicación y
-características.
 
-## Funcionalidades
+Desarrollar una aplicación que permita administrar parqueos y facilitar la búsqueda de estos según las necesidades del usuario.
+
+## Funcionalidades implementadas
+
+### Inicio de sesión
+
+La aplicación cuenta con dos tipos de usuarios:
+
+- Administrador: puede registrar, consultar, modificar y eliminar parqueos.
+- Cliente: puede consultar los parqueos y utilizar los filtros de búsqueda.
+
 ### CRUD de parqueos
-La aplicación permitirá:
+
+Se pueden realizar las siguientes acciones desde una misma pantalla:
 
 - Registrar un parqueo.
-- Consultar la información de un parqueo.
-- Modificar la información de un parqueo.
+- Buscar un parqueo por su ID.
+- Actualizar la información.
 - Eliminar un parqueo.
+- Limpiar los campos del formulario.
 
-### Lista y filtros personalizados
-Los parqueos podrán visualizarse mediante una lista y podrán filtrarse según:
+Al buscar un parqueo, se cargan sus datos y se habilitan las opciones de actualizar y eliminar.
 
-- Tipo de vehículo: carro, moto o ambos.
-- Tipo de parqueo: gratuito o de pago.
+### Lista de parqueos
 
-### Cámara y galería
+Se muestran todos los parqueos registrados con su nombre, dirección, tipo de vehículo y precio.
 
-Al registrar o modificar un parqueo se podrá agregar una fotografía utilizando
-la cámara o seleccionando una imagen desde la galería del dispositivo.
+También se puede seleccionar un parqueo para consultar sus detalles.
 
-### Dialog
+### Filtros
 
-Se utilizarán cuadros de diálogo para confirmar determinadas acciones, por
-ejemplo, la eliminación de un parqueo.
+El cliente puede buscar y filtrar los parqueos según:
+
+- Nombre o dirección.
+- Tipo de vehículo.
+- Tipo de parqueo.
+- Rango de precios.
+- Ubicación.
+- Días y horarios de apertura.
+
+### Horarios
+
+Al registrar un parqueo se pueden seleccionar los días de apertura, la hora de entrada y salida, o indicar que está abierto las 24 horas.
+
+### Cuadros de diálogo
+
+Se solicita una confirmación antes de actualizar o eliminar un parqueo y al cerrar sesión.
+
+### Base de datos
+
+Se implementó Room para guardar la información de los parqueos.
+
+Anteriormente, los datos se perdían al cerrar completamente la aplicación. Ahora los registros se mantienen guardados aunque se cierre y se vuelva a abrir.
+
+### Idiomas
+
+La aplicación está disponible en español e inglés, según el idioma del dispositivo.
 
 ### Mapa
 
-Los parqueos registrados podrán visualizarse en un mapa mediante marcadores
-según su ubicación.
+Se cuenta con una pantalla que muestra una referencia visual de un mapa y una lista de los parqueos registrados.
 
 ## Mockups
 
-A continuación se presentan los mockups de las principales pantallas de ParkSpot, diseñados considerando una interfaz sencilla, clara y consistente para facilitar la experiencia del usuario.
-
 ### 1. Lista de parqueos
 
-Esta pantalla permite visualizar los parqueos disponibles y acceder a la información de cada uno.
-
-[Lista de parqueos](docs/mockups/1%20Park.png)
+![Lista de parqueos](docs/mockups/1%20Park.png)
 
 ### 2. Registrar parqueo
 
-Permite registrar un nuevo parqueo, agregar una fotografía mediante la cámara o galería y seleccionar su ubicación.
-
-[Registrar parqueo](docs/mockups/2%20Park.png)
+![Registrar parqueo](docs/mockups/2%20Park.png)
 
 ### 3. Detalle del parqueo
 
-Muestra la información completa del parqueo seleccionado y las opciones para editar o eliminar.
-
-[Detalle del parqueo](docs/mockups/3%20Park.png)
+![Detalle del parqueo](docs/mockups/3%20Park.png)
 
 ### 4. Editar parqueo
 
-Permite modificar los datos de un parqueo previamente registrado.
-
-[Editar parqueo](docs/mockups/4%20Park.png)
+![Editar parqueo](docs/mockups/4%20Park.png)
 
 ### 5. Filtros
 
-Permite filtrar los parqueos según diferentes características para facilitar la búsqueda.
-
-[Filtros](docs/mockups/5.%20Park.png)
+![Filtros](docs/mockups/5.%20Park.png)
 
 ### 6. Mapa de parqueos
 
-Permite visualizar en un mapa la ubicación de los parqueos registrados.
+![Mapa de parqueos](docs/mockups/6.%20Park.png)
 
-[Mapa de parqueos](docs/mockups/6.%20Park.png)
+## Cambios realizados en la tarea 6
 
-### Pantallas
+- Se implementó la base de datos Room.
+- Se completó el CRUD en una misma pantalla.
+- Se agregó la búsqueda por ID.
+- Se agregó el botón para limpiar el formulario.
+- Se agregaron validaciones para evitar IDs duplicados.
+- Se verificó el funcionamiento de los cuadros de diálogo.
+- Se comprobó que los datos se mantienen al cerrar la aplicación.
 
-- Lista de parqueos.
-- Registro de parqueo.
-- Detalle del parqueo.
-- Edición de parqueo.
-- Filtros de búsqueda.
-- Mapa de parqueos.
+## Funcionalidades pendientes
 
+- Tomar fotografías desde la cámara.
+- Seleccionar fotografías desde la galería.
+- Implementar un mapa interactivo.
+- Mostrar la ubicación real de los parqueos en el mapa.
 
+Por el momento se utilizan imágenes predeterminadas y un mapa de referencia.
+
+## Video demostrativo
+
+En el siguiente video se muestran las funcionalidades de ParkSpot.
+
+[Ver video demostrativo de ParkSpot](https://www.loom.com/share/b18ae57a52f74ce5bf8facc0c8109ed1)
